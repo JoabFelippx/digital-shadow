@@ -202,6 +202,6 @@ Licença MIT. Os avisos originais foram preservados; veja
 O desenvolvimento deste projeto contou com o uso do Codex, da OpenAI, como
 ferramenta de apoio à implementação, à revisão do código e à documentação.
 O uso da ferramenta foi viabilizado pelo acesso acadêmico disponibilizado pela OpenAI
-ao Prof. Dr. Fabio Ricardo Oliveira Bento, que incluiu a conta do autor entre os
+ao Prof. Dr. Fabio Ricardo Oliveira Bento, que incluiu a minha conta entre os
 usuários contemplados. Agradeço ao professor e à OpenAI pela disponibilização
 desse recurso.
