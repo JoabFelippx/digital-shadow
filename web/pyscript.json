@@ -1,0 +1,20 @@
+{
+  "js_modules": {
+    "main": {
+      "/static/vendor/three/three.module.js": "THREE",
+      "/static/vendor/three/addons/controls/OrbitControls.js": "controles",
+      "/static/vendor/three/addons/loaders/GLTFLoader.js": "loaders"
+    }
+  },
+  "files": {
+    "./client/__init__.py": "./client/__init__.py",
+    "./client/app.py": "./client/app.py",
+    "./client/preferences.py": "./client/preferences.py",
+    "./client/calibration.py": "./client/calibration.py",
+    "./client/scene.py": "./client/scene.py",
+    "./client/environment.py": "./client/environment.py",
+    "./client/perception.py": "./client/perception.py",
+    "./client/ui.py": "./client/ui.py",
+    "./client/topics.py": "./client/topics.py"
+  }
+}

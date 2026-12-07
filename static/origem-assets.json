@@ -1,0 +1,104 @@
+{
+  "repositorio": "https://github.com/LabSEA/is-viewer-sea",
+  "branch": "labsea-sintetico",
+  "commit": "da19c90069684195fedcfe75de20862e1eb8f577",
+  "arquivos": [
+    {
+      "arquivo": "static/models/labsea.glb",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/is_viewer/web/static/models/labsea.glb",
+      "sha256": "3424ba7fad0c261e64ceb3e51c5201ea63c5d84893cb5e67c67a09a142870e63",
+      "bytes": 9669972
+    },
+    {
+      "arquivo": "static/world3d-scene.json",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/is_viewer/web/static/world3d-scene.json",
+      "sha256": "9f4dccd61621961de1fe781c415febdbd6a1c86c2d7a296ecb5a7acd21330bdb",
+      "bytes": 48584
+    },
+    {
+      "arquivo": "data/calibrations/calib_rt1.npz",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/data/world3d/calibrations/calib_rt1.npz",
+      "sha256": "051277a206593f957147a4c4ebd33d62cde10ce841ea15ecc1cd09f410b159cd",
+      "bytes": 2896
+    },
+    {
+      "arquivo": "data/calibrations/calib_rt2.npz",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/data/world3d/calibrations/calib_rt2.npz",
+      "sha256": "b09f118bb3d1aa2597ccf76a33b96822407ef0f2c27e90d21b6e5fd12afd2a69",
+      "bytes": 2899
+    },
+    {
+      "arquivo": "data/calibrations/calib_rt3.npz",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/data/world3d/calibrations/calib_rt3.npz",
+      "sha256": "2fa5576485c03eecf4b230b9a4f77935aee76afe4ebc742b32cf64aba386035d",
+      "bytes": 2898
+    },
+    {
+      "arquivo": "data/calibrations/calib_rt4.npz",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/data/world3d/calibrations/calib_rt4.npz",
+      "sha256": "7fb8509c0b2e397bd54b59aeca040b4414fca0617a0a0c76badff7a6f57d4cc0",
+      "bytes": 2898
+    },
+    {
+      "arquivo": "data/calibrations/calib_rt7.npz",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/data/world3d/calibrations/calib_rt7.npz",
+      "sha256": "4bd05bf7625d1ba190ac6e7c92b6bdfc5ee3a8ca28a3cd27d8859e87ec279eea",
+      "bytes": 2254
+    },
+    {
+      "arquivo": "data/calibrations/calib_rt8.npz",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/data/world3d/calibrations/calib_rt8.npz",
+      "sha256": "b251d70fe125d45c7ed889aa14cdf318bef96ca00e873ba3eb769bd101fe1e1c",
+      "bytes": 2254
+    },
+    {
+      "arquivo": "data/calibrations/calib_rt9.npz",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/data/world3d/calibrations/calib_rt9.npz",
+      "sha256": "d60fd36515ed940a416ec48b497e97017e9a17bf8a600ae0dcb754e2e65b8ca5",
+      "bytes": 2254
+    },
+    {
+      "arquivo": "data/map_B3A1.npz",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/data/world3d/map_B3A1.npz",
+      "sha256": "cae880921baebbf8f13495aaddaf3603e0f2e2b8e4afe0f9b110d1e25d14abb0",
+      "bytes": 15974
+    },
+    {
+      "arquivo": "static/vendor/three/LICENSE",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/is_viewer/web/static/vendor/three/LICENSE",
+      "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601",
+      "bytes": 1081
+    },
+    {
+      "arquivo": "static/vendor/three/addons/controls/OrbitControls.js",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/is_viewer/web/static/vendor/three/addons/controls/OrbitControls.js",
+      "sha256": "b97879c748170baadeb3fb84cea1ffdf4674e283dc06042f34e2acb95a76042c",
+      "bytes": 38703
+    },
+    {
+      "arquivo": "static/vendor/three/addons/loaders/GLTFLoader.js",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/is_viewer/web/static/vendor/three/addons/loaders/GLTFLoader.js",
+      "sha256": "67ac5551fdafa6e349bd80c8f8e5e39c136d6b2fb1ad647db9abb21dc86f9e4a",
+      "bytes": 114739
+    },
+    {
+      "arquivo": "static/vendor/three/addons/utils/BufferGeometryUtils.js",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/is_viewer/web/static/vendor/three/addons/utils/BufferGeometryUtils.js",
+      "sha256": "fda7e946b8e0b5ab39b779206589e7a1079a22eb24efb89d7223e03fdfb1f751",
+      "bytes": 35539
+    },
+    {
+      "arquivo": "static/vendor/three/three.core.js",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/is_viewer/web/static/vendor/three/three.core.js",
+      "sha256": "94337bbcde63e61eb954f00d2ad72d122d1cc3dc3e0de68e57277eca3d30af47",
+      "bytes": 1403454
+    },
+    {
+      "arquivo": "static/vendor/three/three.module.js",
+      "url": "https://raw.githubusercontent.com/LabSEA/is-viewer-sea/da19c90069684195fedcfe75de20862e1eb8f577/is_viewer/web/static/vendor/three/three.module.js",
+      "sha256": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a",
+      "bytes": 603113
+    }
+  ],
+  "referencial": "metros, Z para cima; GLB rotacionado em +pi/2 em X"
+}

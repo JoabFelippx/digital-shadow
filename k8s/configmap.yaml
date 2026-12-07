@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: digital-shadow
+  labels:
+    app: digital-shadow
+data:
+  TOPICOS: Teste.Ponto3D.World3D
+  POINTS_TTL: "3"
+  CLIENT_TTL: "30"
