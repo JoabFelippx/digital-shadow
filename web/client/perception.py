@@ -38,15 +38,24 @@ def color_components(colors):
     return result
 
 
-def replace_geometry(obj, positions, colors):
-    geometry = THREE.BufferGeometry.new()
-    geometry.setAttribute("position", attribute(positions))
-    geometry.setAttribute("color", attribute(color_components(colors)))
-    if positions:
-        geometry.computeBoundingSphere()
-    previous = obj.geometry
-    obj.geometry = geometry
-    previous.dispose()
+def update_geometry(obj, positions, colors):
+    geometry = obj.geometry
+    position = geometry.getAttribute("position")
+    count = len(positions) // 3
+    if not position or position.count < count:
+        capacity = max(count, int(position.count) * 2 if position else 64)
+        geometry.setAttribute("position", attribute([0.0] * (capacity * 3)))
+        geometry.setAttribute("color", attribute([0.0] * (capacity * 3)))
+        position = geometry.getAttribute("position")
+        position.setUsage(THREE.DynamicDrawUsage)
+        geometry.getAttribute("color").setUsage(THREE.DynamicDrawUsage)
+    if count:
+        position.array.set(to_js(positions))
+        position.needsUpdate = True
+        color = geometry.getAttribute("color")
+        color.array.set(to_js(color_components(colors)))
+        color.needsUpdate = True
+    geometry.setDrawRange(0, count)
 
 
 class PerceptionLayer:
@@ -73,16 +82,19 @@ class PerceptionLayer:
             THREE.LineBasicMaterial.new(to_js({"color": "#ffffff", "vertexColors": True})),
         )
         self.points.visible = self.links.visible = False
+        # Os buffers têm capacidade excedente e coordenadas atualizadas em movimento.
+        self.points.frustumCulled = self.links.frustumCulled = False
         scene.add(self.points, self.links)
         self.sphere_geometry = THREE.SphereGeometry.new(0.05, 12, 8)
         self.sphere_material = THREE.MeshStandardMaterial.new(to_js({"color": "#ffffff"}))
         self.spheres = None
         self.capacity = 0
         self.previous_colors = ()
-        self.matrix = THREE.Matrix4.new()
         self.point_count = 0
 
     def update(self, sources):
+        if sources == self.sources:
+            return
         self.sources = sources
         positions, colors, segments, segment_colors = [], [], [], []
         for source in sources:
@@ -102,11 +114,11 @@ class PerceptionLayer:
         if self.spheres is not None:
             self.spheres.visible = False
         if self.mode == "pontos":
-            replace_geometry(self.points, [v for p in positions for v in p], colors)
+            update_geometry(self.points, [v for p in positions for v in p], colors)
             self.points.visible = bool(positions)
         else:
             self.update_spheres(positions, colors)
-        replace_geometry(self.links, segments, segment_colors)
+        update_geometry(self.links, segments, segment_colors)
         self.links.visible = self.show_links and bool(segments)
 
     def update_spheres(self, positions, colors):
@@ -117,6 +129,7 @@ class PerceptionLayer:
                 self.sphere_geometry, self.sphere_material, capacity
             )
             replacement.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+            replacement.frustumCulled = False
             if self.spheres is not None:
                 self.scene.remove(self.spheres)
                 self.spheres.dispose()
@@ -129,17 +142,20 @@ class PerceptionLayer:
         if not count:
             return
         changed_colors = tuple(colors) != self.previous_colors
-        converted = {c: THREE.Color.new(c) for c in set(colors)} if changed_colors else {}
-        for i, (x, y, z) in enumerate(positions):
-            self.matrix.makeTranslation(x, y, z)
-            self.spheres.setMatrixAt(i, self.matrix)
-            if changed_colors:
-                self.spheres.setColorAt(i, converted[colors[i]])
+        # Enviar o lote de matrizes reduz as chamadas Python/JavaScript por junta.
+        matrices = []
+        for x, y, z in positions:
+            matrices.extend((1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1))
+        self.spheres.instanceMatrix.array.set(to_js(matrices))
         self.spheres.instanceMatrix.needsUpdate = True
         if changed_colors:
+            if not self.spheres.instanceColor:
+                self.spheres.setColorAt(0, THREE.Color.new(colors[0]))
+            self.spheres.instanceColor.array.set(to_js(color_components(colors)))
             self.spheres.instanceColor.needsUpdate = True
             self.previous_colors = tuple(colors)
-        self.spheres.computeBoundingSphere()
 
     def redraw(self):
-        self.update(self.sources)
+        sources = self.sources
+        self.sources = None
+        self.update(sources)

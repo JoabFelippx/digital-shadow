@@ -23,6 +23,15 @@ sua própria cena e permite navegação local.
 - Perspectiva de cada câmera, utilizando suas matrizes intrínsecas e extrínsecas.
 - Funcionamento sem publicações e reconexão ao broker.
 
+As observações são consultadas a cada 50 ms, com uma requisição por vez. Quadros
+iguais reutilizam o desenho e os buffers crescem conforme a quantidade de juntas.
+As origens identificadas pelos metadados `source`, `publisher`, `service`,
+`producer` ou `is-source` mantêm quadros separados no mesmo tópico. Sem esses
+metadados, vale o último quadro não vazio do tópico. Vazios anônimos preservam
+esse quadro até o TTL de três segundos, contado desde sua recepção. Um quadro
+vazio com origem identificada limpa somente essa origem. Falhas HTTP breves
+preservam o desenho por até o TTL, enquanto o cliente tenta reconectar.
+
 A aplicação integra observações no mesmo referencial espacial. Não realiza
 rastreamento persistente, fusão de identidades entre serviços ou controle do
 ambiente físico. Os IDs de objetos são usados apenas para manter as conexões

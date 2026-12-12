@@ -6,5 +6,6 @@ resources:
   - service.yaml
 images:
   - name: digital-shadow
-    newName: digital-shadow
-    newTag: 0.1.0
+    newName: 10.10.50.125:5000/digital-shadow
+    newTag: 0.1.0-perception-20261211t1714
+    digest: sha256:05a26f332d63851c5a1a46740b5c2043ee89df2efe9e8a121721234925f788a4

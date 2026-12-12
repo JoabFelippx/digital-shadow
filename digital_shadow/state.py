@@ -60,7 +60,7 @@ class TopicState:
             self.broker_connected = connected
             self.broker_error = error
 
-    def record(self, topic, annotations):
+    def record(self, topic, annotations, publisher=None):
         points, objects = [], []
         for obj in annotations.objects:
             keypoints = []
@@ -72,10 +72,19 @@ class TopicState:
             objects.append({"id": obj.id, "keypoints": keypoints})
         with self.lock:
             if topic in self._desired(self.clock()):
-                self.frames[topic] = {
+                now = self.clock()
+                frames = self.frames.setdefault(topic, {})
+                for key, frame in list(frames.items()):
+                    if now - frame["received_at"] >= self.points_ttl:
+                        del frames[key]
+                # Um vazio sem origem não pode apagar o quadro de outro serviço.
+                # O último quadro anônimo continua sujeito ao TTL original.
+                if publisher is None and not points:
+                    return
+                frames[publisher] = {
                     "points": points,
                     "objects": objects,
-                    "received_at": self.clock(),
+                    "received_at": now,
                 }
 
     def snapshot(self, client=None):
@@ -91,16 +100,20 @@ class TopicState:
                 selected = sorted(desired)
             points, counts, sources = [], {}, []
             for topic in selected:
-                frame = self.frames.get(topic)
-                fresh = frame is not None and now - frame["received_at"] < self.points_ttl
-                recent = frame["points"] if fresh else []
+                frames = self.frames.get(topic, {})
+                fresh = [
+                    frame
+                    for frame in frames.values()
+                    if now - frame["received_at"] < self.points_ttl
+                ]
+                recent = [point for frame in fresh for point in frame["points"]]
                 points.extend(recent)
                 counts[topic] = len(recent)
                 sources.append(
                     {
                         "topico": topic,
                         "pontos": recent,
-                        "objetos": frame["objects"] if fresh else [],
+                        "objetos": [obj for frame in fresh for obj in frame["objects"]],
                     }
                 )
             return self._response(points, counts, sources)
@@ -113,4 +126,5 @@ class TopicState:
             "erro": self.broker_error,
             "registrado": registered,
             "conectado": self.broker_connected,
+            "validade": self.points_ttl,
         }

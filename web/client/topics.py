@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import time
 import uuid
 
 from pyscript import window
@@ -19,6 +20,8 @@ class TopicController:
         self.initialized = False
         self.revision = 0
         self.lock = asyncio.Lock()
+        self.last_success = 0
+        self.validity = 3.0
         ui.on(ui.form, "submit", self.add)
         ui.on(ui.topic_list, "click", self.remove)
         ui.on(ui.topic_list, "input", self.change_color)
@@ -47,7 +50,9 @@ class TopicController:
             self.selected = payload["topicos"]
             self.registered = True
             self.revision += 1
-            self.perception.update([])
+            self.perception.update(
+                [s for s in self.perception.sources if s["topico"] in self.selected]
+            )
             self.ui.render_topics(self.selected, self.colors)
             self.colors.persist()
             preferences.save("topicos", self.selected)
@@ -98,10 +103,15 @@ class TopicController:
                 if not self.registered:
                     await self.prepare()
                 revision = self.revision
-                response = await window.fetch(f"/ponto?cliente={self.client}")
+                response = await window.fetch(
+                    f"/ponto?cliente={self.client}",
+                    to_js({"signal": window.AbortSignal.timeout(2000)}),
+                )
                 if not response.ok:
                     raise RuntimeError(f"HTTP {response.status}")
                 payload = json.loads(await response.text())
+                self.last_success = time.monotonic()
+                self.validity = payload.get("validade", 3.0)
                 if not payload.get("registrado", True):
                     self.registered = False
                     self.perception.update([])
@@ -112,7 +122,12 @@ class TopicController:
                         self.perception.point_count, self.selected, payload.get("erro")
                     )
             except Exception as error:
-                self.perception.update([])
-                self.ui.show_data(0, self.selected, "Servidor indisponível; tentando novamente.")
+                if time.monotonic() - self.last_success >= self.validity:
+                    self.perception.update([])
+                self.ui.show_data(
+                    self.perception.point_count,
+                    self.selected,
+                    "Servidor indisponível; tentando novamente.",
+                )
                 self.ui.topic_status.textContent = str(error)
-            await asyncio.sleep(0.5)
+            await asyncio.sleep(0.05 if self.registered else 1)

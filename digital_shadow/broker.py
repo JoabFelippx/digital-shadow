@@ -52,7 +52,23 @@ class BrokerWorker:
                         except TimeoutError:
                             continue  # Nenhum publicador ativo é uma situação normal.
                         try:
-                            self.state.record(message.topic, message.unpack(ObjectAnnotations))
+                            publisher = next(
+                                (
+                                    str(message.metadata[key])
+                                    for key in (
+                                        "source",
+                                        "publisher",
+                                        "service",
+                                        "producer",
+                                        "is-source",
+                                    )
+                                    if message.metadata.get(key)
+                                ),
+                                None,
+                            )
+                            self.state.record(
+                                message.topic, message.unpack(ObjectAnnotations), publisher
+                            )
                         except Exception:
                             LOGGER.warning("ObjectAnnotations inválido em %s", message.topic)
             except Exception:

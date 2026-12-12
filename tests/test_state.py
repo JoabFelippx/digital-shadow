@@ -66,3 +66,32 @@ def test_reject_invalid_topic(topic):
 
 def test_deduplicate():
     assert normalize_topics([" A ", "A", "B"]) == ["A", "B"]
+
+
+def test_anonymous_empty_frames_keep_pose_only_until_original_expiry():
+    now = [0]
+    state = TopicState(clock=lambda: now[0])
+    state.select("one", ["A"])
+    state.record("A", annotations())
+    now[0] = 1
+    state.record("A", ObjectAnnotations())
+    assert len(state.snapshot("one")["pontos"]) == 3
+    now[0] = 3
+    state.record("A", ObjectAnnotations())
+    assert state.snapshot("one")["pontos"] == []
+
+
+def test_publishers_keep_separate_snapshots_and_expire_independently():
+    now = [0]
+    state = TopicState(clock=lambda: now[0])
+    state.select("one", ["A"])
+    state.record("A", annotations(), "camera1")
+    now[0] = 1
+    state.record("A", annotations(), "camera2")
+    assert len(state.snapshot("one")["pontos"]) == 6
+    state.record("A", ObjectAnnotations())
+    assert len(state.snapshot("one")["pontos"]) == 6
+    state.record("A", ObjectAnnotations(), "camera1")
+    assert len(state.snapshot("one")["pontos"]) == 3
+    now[0] = 4
+    assert state.snapshot("one")["pontos"] == []

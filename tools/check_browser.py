@@ -25,8 +25,8 @@ from pyscript.js_modules import THREE
 def audit_scene():
     p, v = aplicacao.perception, aplicacao.view
     attribute = p.links.geometry.getAttribute("position")
-    line_vertices = int(attribute.count) if attribute else 0
-    result = {"lines": line_vertices, "points_visible": p.points.visible,
+    line_vertices = int(p.links.geometry.drawRange.count) if attribute else 0
+    result = {"lines": line_vertices, "geometry": p.links.geometry.uuid, "points_visible": p.points.visible,
               "spheres_visible": bool(p.spheres and p.spheres.visible),
               "calibrated": bool(v.calibrated), "controls": v.controls.enabled,
               "width": v.renderer.domElement.clientWidth}
@@ -67,7 +67,9 @@ def serve():
             self.thread.join(timeout=1)
 
         def run(self):
+            tick = 0
             while not self.done.is_set():
+                tick += 1
                 for topic in self.state.desired_topics():
                     if topic == "Fonte.B":
                         poses = [[(17, (1, 1, 0.25)), (15, (1, 1, 0.75)), (13, (1, 1, 1.25))]]
@@ -86,7 +88,10 @@ def serve():
                         for joint_id, xyz in pose:
                             kp = obj.keypoints.add(id=joint_id)
                             kp.position.x, kp.position.y, kp.position.z = xyz
+                            kp.position.x += (tick % 10) * 0.01
                     self.state.record(topic, payload)
+                    # Um publicador sem observações intercala vazios no mesmo tópico.
+                    self.state.record(topic, ObjectAnnotations())
                 self.done.wait(0.1)
 
     uvicorn.run(
@@ -156,10 +161,19 @@ async def check(args):
             )
             page = await context.new_page()
             errors = []
+            requests = []
+            page.on(
+                "request",
+                lambda request: requests.append(request.url) if "/ponto?" in request.url else None,
+            )
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.on(
                 "console",
-                lambda message: errors.append(message.text) if message.type == "error" else None,
+                lambda message: (
+                    errors.append(message.text)
+                    if message.type == "error" and "503" not in message.text
+                    else None
+                ),
             )
             await page.goto(URL)
             await page.wait_for_function(
@@ -171,6 +185,20 @@ async def check(args):
                 timeout=120000,
             )
             assert (await page.evaluate("window.__audit_scene()"))["lines"] == 6
+            geometry = (await page.evaluate("window.__audit_scene()"))["geometry"]
+            # Erros HTTP breves preservam o quadro e a recuperação reutiliza buffers.
+            await page.route("**/ponto?*", lambda route: route.fulfill(status=503))
+            await page.wait_for_timeout(250)
+            assert (await page.evaluate("window.__audit_scene()"))["spheres_visible"]
+            await page.wait_for_timeout(3100)
+            assert not (await page.evaluate("window.__audit_scene()"))["spheres_visible"]
+            await page.unroute("**/ponto?*")
+            await wait_points(page, 7)
+            await page.wait_for_timeout(150)
+            requests.clear()
+            await page.wait_for_timeout(1000)
+            assert len(requests) >= 5, f"Consultas em 1 s: {len(requests)}"
+            assert (await page.evaluate("window.__audit_scene()"))["geometry"] == geometry
             assert await page.locator(".camera-label").count() == 7
             await page.locator("#novo-topico").fill("Fonte.B")
             await page.get_by_role("button", name="Adicionar tópico", exact=True).click()
